@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en-us">
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>A Knight's Tale — Educational 2D Unity Game | Eren Doğan</title>
+    <link rel="shortcut icon" href="TemplateData/favicon.ico">
+    <link rel="stylesheet" href="TemplateData/style.css">
+    <style>
+      body { background: #0f172a; margin: 0; font-family: system-ui, -apple-system, sans-serif; }
+      .top-bar {
+        position: fixed; top: 0; left: 0; right: 0; z-index: 20;
+        background: rgba(15, 23, 42, 0.92); backdrop-filter: blur(8px);
+        border-bottom: 1px solid rgba(148, 163, 184, 0.2);
+        padding: 10px 20px; display: flex; justify-content: space-between; align-items: center; color: #f8fafc;
+      }
+      .top-bar a { color: #38bdf8; text-decoration: none; font-size: 14px; font-weight: 600; }
+      .top-bar span { font-size: 14px; color: #cbd5e1; }
+    </style>
+  </head>
+  <body>
+    <div class="top-bar">
+      <span><strong>A Knight's Tale</strong> &bull; Educational 2D Physics Platformer (Unity &amp; C#)</span>
+      <a href="https://erendogan003.github.io">&larr; Back to Eren Doğan's Portfolio</a>
+    </div>
+    <div id="unity-container" class="unity-desktop">
+      <canvas id="unity-canvas" width=960 height=600 tabindex="-1"></canvas>
+      <div id="unity-loading-bar">
+        <div id="unity-logo"></div>
+        <div id="unity-progress-bar-empty">
+          <div id="unity-progress-bar-full"></div>
+        </div>
+      </div>
+      <div id="unity-warning"> </div>
+      <div id="unity-footer">
+        <div id="unity-logo-title-footer"></div>
+        <div id="unity-fullscreen-button"></div>
+        <div id="unity-build-title">A Knight's Tale</div>
+      </div>
+    </div>
+    <script>
+      var canvas = document.querySelector("#unity-canvas");
+
+      function unityShowBanner(msg, type) {
+        var warningBanner = document.querySelector("#unity-warning");
+        function updateBannerVisibility() {
+          warningBanner.style.display = warningBanner.children.length ? 'block' : 'none';
+        }
+        var div = document.createElement('div');
+        div.innerHTML = msg;
+        warningBanner.appendChild(div);
+        if (type == 'error') div.style = 'background: red; padding: 10px;';
+        else {
+          if (type == 'warning') div.style = 'background: yellow; padding: 10px;';
+          setTimeout(function() {
+            warningBanner.removeChild(div);
+            updateBannerVisibility();
+          }, 5000);
+        }
+        updateBannerVisibility();
+      }
+
+      var buildUrl = "Build";
+      var loaderUrl = buildUrl + "/a_knights_tale.loader.js";
+      var config = {
+        arguments: [],
+        dataUrl: buildUrl + "/a_knights_tale.data",
+        frameworkUrl: buildUrl + "/a_knights_tale.framework.js",
+        codeUrl: buildUrl + "/a_knights_tale.wasm",
+        streamingAssetsUrl: "StreamingAssets",
+        companyName: "Eren Dogan",
+        productName: "A Knight's Tale",
+        productVersion: "1.0",
+        showBanner: unityShowBanner,
+      };
+
+      if (/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)) {
+        var meta = document.createElement('meta');
+        meta.name = 'viewport';
+        meta.content = 'width=device-width, height=device-height, initial-scale=1.0, user-scalable=no, shrink-to-fit=yes';
+        document.getElementsByTagName('head')[0].appendChild(meta);
+        document.querySelector("#unity-container").className = "unity-mobile";
+        canvas.className = "unity-mobile";
+      } else {
+        canvas.style.width = "960px";
+        canvas.style.height = "600px";
+      }
+
+      document.querySelector("#unity-loading-bar").style.display = "block";
+
+      var script = document.createElement("script");
+      script.src = loaderUrl;
+      script.onload = () => {
+        createUnityInstance(canvas, config, (progress) => {
+          document.querySelector("#unity-progress-bar-full").style.width = 100 * progress + "%";
+        }).then((unityInstance) => {
+          document.querySelector("#unity-loading-bar").style.display = "none";
+          document.querySelector("#unity-fullscreen-button").onclick = () => {
+            unityInstance.SetFullscreen(1);
+          };
+        }).catch((message) => {
+          alert(message);
+        });
+      };
+
+      document.body.appendChild(script);
+    </script>
+  </body>
+</html>
